@@ -390,7 +390,6 @@
 
   // ── Words ─────────────────────────────────────────────────────────
   document.getElementById("for-whom").textContent = `December 1–25, just for ${CFG.recipient} 💝`;
-  document.getElementById("footer-note").textContent = `Made with love for ${CFG.recipient} ❤️ Merry Christmas!`;
 
   refreshDoors();
   tick();
