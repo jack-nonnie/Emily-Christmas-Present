@@ -67,3 +67,6 @@ If a push doesn't show up there, go to the **Builds** tab and start a build by h
 - The 🔔 button plays a soft Jingle Bells loop (public domain, generated in the browser). It's off by default
   and pauses while a video plays.
 - Day 25 is the big golden door. Opening it sets off a confetti burst.
+
+---
+Questions? Ask Bartholomew. 🐻
