@@ -1,0 +1,539 @@
+:root {
+  --night: #0b1a3a;
+  --night-2: #132a5c;
+  --red: #c8102e;
+  --red-dark: #8e0b20;
+  --green: #1f7a3a;
+  --green-dark: #0f4d22;
+  --gold: #f4c542;
+  --gold-dark: #c8961e;
+  --cream: #fff8ec;
+  --snow: #f3f7ff;
+  --ink: #3a2414;
+  --gap: clamp(8px, 1.6vw, 16px);
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--night); }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Nunito", system-ui, sans-serif;
+  color: var(--snow);
+  background:
+    radial-gradient(ellipse at 50% -10%, #2b4a8f 0%, transparent 60%),
+    radial-gradient(circle at 15% 30%, rgba(255,255,255,.06) 0 1px, transparent 2px) 0 0 / 90px 90px,
+    radial-gradient(circle at 70% 60%, rgba(255,255,255,.08) 0 1px, transparent 2px) 0 0 / 130px 130px,
+    linear-gradient(180deg, var(--night) 0%, var(--night-2) 60%, #1d3b78 100%);
+  overflow-x: hidden;
+}
+
+/* ── Snow + confetti canvases ─────────────────────────── */
+#snow, #confetti {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#snow { z-index: 0; }
+#confetti { z-index: 60; }
+
+/* ── String of fairy lights ───────────────────────────── */
+.lights {
+  position: relative;
+  z-index: 2;
+  height: 46px;
+  display: flex;
+  justify-content: space-around;
+  padding: 0 10px;
+  background: radial-gradient(ellipse 60px 30px at 50% -12px, transparent 26px, #2f3a2a 27px 29px, transparent 30px) 0 0 / 60px 46px repeat-x;
+}
+.lights span {
+  width: 12px;
+  height: 20px;
+  margin-top: 16px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: var(--c);
+  box-shadow: 0 4px 18px 3px var(--c);
+  animation: twinkle 1.6s ease-in-out infinite;
+  animation-delay: var(--d);
+  position: relative;
+}
+.lights span::before {
+  content: "";
+  position: absolute;
+  top: -5px; left: 3px;
+  width: 6px; height: 6px;
+  background: #3b3b3b;
+  border-radius: 2px;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 1; filter: brightness(1.1); }
+  50% { opacity: .35; box-shadow: 0 2px 6px 0 var(--c); filter: brightness(.7); }
+}
+
+/* ── Music toggle ─────────────────────────────────────── */
+.music-toggle {
+  position: absolute;
+  top: 56px;
+  right: 14px;
+  z-index: 40;
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  background: rgba(11, 26, 58, .8);
+  font-size: 22px;
+  cursor: pointer;
+  box-shadow: 0 0 12px rgba(244, 197, 66, .35);
+  transition: transform .2s;
+}
+.music-toggle:hover { transform: scale(1.08) rotate(-8deg); }
+.music-toggle[aria-pressed="true"] { animation: ring 1.2s ease-in-out infinite; }
+@keyframes ring { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
+
+/* ── Header ───────────────────────────────────────────── */
+.hero {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 8px 16px 18px;
+}
+.portrait {
+  position: relative;
+  width: clamp(110px, 18vw, 160px);
+  aspect-ratio: 1;
+  margin: 0 auto 6px;
+}
+.portrait img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 5px solid var(--gold);
+  box-shadow: 0 0 0 5px var(--red), 0 0 30px 8px rgba(244, 197, 66, .45);
+  animation: bob 4s ease-in-out infinite;
+}
+.portrait-wave {
+  position: absolute;
+  right: -6px; bottom: 6px;
+  font-size: clamp(26px, 4vw, 36px);
+  transform-origin: 70% 80%;
+  animation: wave 2.4s ease-in-out infinite;
+}
+@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes wave { 0%, 60%, 100% { transform: rotate(0); } 10%, 30% { transform: rotate(18deg); } 20%, 40% { transform: rotate(-10deg); } }
+
+h1 {
+  font-family: "Mountains of Christmas", cursive;
+  font-weight: 700;
+  margin: 0;
+  line-height: .95;
+  font-size: clamp(38px, 7vw, 76px);
+  color: var(--cream);
+  text-shadow: 0 3px 0 var(--red-dark), 0 0 24px rgba(255,255,255,.35);
+  letter-spacing: 1px;
+}
+h1 span {
+  color: var(--gold);
+  text-shadow: 0 3px 0 var(--green-dark), 0 0 24px rgba(244,197,66,.5);
+}
+.subtitle {
+  margin: 10px 0 4px;
+  font-size: clamp(15px, 2vw, 19px);
+  opacity: .92;
+}
+.countdown {
+  display: inline-block;
+  margin: 10px 0 0;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.1);
+  border: 1px dashed rgba(244,197,66,.7);
+  font-weight: 800;
+  font-size: clamp(14px, 1.9vw, 18px);
+  font-variant-numeric: tabular-nums;
+}
+.countdown:empty { display: none; }
+
+/* ── Grid ─────────────────────────────────────────────── */
+main {
+  position: relative;
+  z-index: 2;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 10px var(--gap) 30px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-auto-flow: dense;
+  gap: var(--gap);
+  padding: var(--gap);
+  border-radius: 22px;
+  background:
+    repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 2px, transparent 2px 22px),
+    linear-gradient(160deg, #7a3e1d, #5a2a10);
+  border: 8px solid #3e1c08;
+  box-shadow: 0 0 0 4px var(--gold-dark), 0 20px 50px rgba(0,0,0,.5), inset 0 0 40px rgba(0,0,0,.4);
+}
+@media (max-width: 720px) {
+  .grid { grid-template-columns: repeat(4, 1fr); border-width: 5px; border-radius: 16px; }
+}
+
+/* ── Door ─────────────────────────────────────────────── */
+.door {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: #2a1206;
+  cursor: pointer;
+  perspective: 900px;
+  font: inherit;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: inset 0 0 14px rgba(0,0,0,.8);
+}
+.door:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+.door.big {
+  grid-column: 4 / span 2;
+  grid-row: 2 / span 2;
+}
+@media (max-width: 720px) {
+  .door.big { grid-column: 2 / span 2; grid-row: 3 / span 2; }
+}
+
+/* What's revealed behind the door */
+.door-inside {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: radial-gradient(circle, #ffe9a8, #f0b43c);
+  display: grid;
+  place-items: center;
+}
+.door-inside img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+}
+.door-inside .play {
+  position: absolute;
+  width: 38%; aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(255,255,255,.85);
+  display: grid; place-items: center;
+  color: var(--red);
+  font-size: clamp(14px, 2.4vw, 26px);
+  box-shadow: 0 4px 12px rgba(0,0,0,.35);
+}
+
+/* The swinging front panel */
+.panel {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform .75s cubic-bezier(.3, 1.4, .5, 1), filter .3s;
+  background: var(--wrap);
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.15), 0 4px 10px rgba(0,0,0,.4);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.panel::before,
+.panel::after {
+  content: "";
+  position: absolute;
+  background: var(--ribbon);
+  box-shadow: 0 0 4px rgba(0,0,0,.25);
+}
+.panel::before { left: 50%; top: 0; bottom: 0; width: 14%; transform: translateX(-50%); }
+.panel::after  { top: 50%; left: 0; right: 0; height: 14%; transform: translateY(-50%); }
+
+.bow {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 46%; height: 28%;
+  transform: translate(-50%, -62%);
+  z-index: 1;
+}
+.bow::before, .bow::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 48%; height: 100%;
+  border: 4px solid var(--ribbon);
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: rgba(0,0,0,.08);
+}
+.bow::before { left: 0; transform: rotate(-18deg); }
+.bow::after { right: 0; transform: rotate(18deg); }
+
+.num {
+  position: relative;
+  z-index: 2;
+  min-width: 46%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--red-dark);
+  font-family: "Mountains of Christmas", cursive;
+  font-weight: 700;
+  font-size: clamp(20px, 3.4vw, 38px);
+  line-height: 1;
+  box-shadow: 0 2px 0 rgba(0,0,0,.25), inset 0 0 0 3px var(--ribbon);
+}
+.door.big .num { min-width: 40%; font-size: clamp(32px, 6vw, 70px); }
+
+.door-label {
+  position: absolute;
+  z-index: 2;
+  bottom: 6%;
+  left: 0; right: 0;
+  text-align: center;
+  font-weight: 800;
+  font-size: clamp(9px, 1.15vw, 13px);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  text-shadow: 0 1px 2px rgba(0,0,0,.7);
+}
+.door.big .door-label { font-size: clamp(12px, 1.9vw, 20px); bottom: 7%; }
+
+/* Wrapping-paper styles */
+.wrap-0 { --wrap: repeating-linear-gradient(45deg, #c8102e 0 14px, #b00d27 14px 28px); --ribbon: var(--gold); }
+.wrap-1 { --wrap: radial-gradient(circle at 25% 25%, rgba(255,255,255,.25) 0 3px, transparent 4px) 0 0/22px 22px, #1f7a3a; --ribbon: #e23a4f; }
+.wrap-2 { --wrap: repeating-linear-gradient(-45deg, #fff 0 10px, #e0283f 10px 20px); --ribbon: var(--green); }
+.wrap-3 { --wrap: radial-gradient(circle at 50% 50%, rgba(255,255,255,.55) 0 2px, transparent 3px) 0 0/18px 18px, #1b3e86; --ribbon: #dfe6f3; }
+.wrap-4 { --wrap: linear-gradient(135deg, #f7d76b, #d9a21f); --ribbon: var(--red); }
+.wrap-big { --wrap: radial-gradient(circle at 50% 40%, #ffe78c, #e4a722 70%, #b77d0f); --ribbon: var(--red); }
+
+/* Locked */
+.door.locked .panel { filter: saturate(.55) brightness(.75); }
+.door.locked .panel .frost {
+  position: absolute; inset: 0; z-index: 1;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(255,255,255,.45), transparent 35%),
+    radial-gradient(circle at 85% 90%, rgba(255,255,255,.35), transparent 30%);
+}
+.lock {
+  position: absolute;
+  z-index: 3;
+  top: 6%; right: 6%;
+  font-size: clamp(11px, 1.5vw, 16px);
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,.6));
+}
+.door.locked.wiggle .panel { animation: wiggle .5s ease-in-out; }
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-5deg); }
+  40% { transform: rotate(5deg); }
+  60% { transform: rotate(-3deg); }
+  80% { transform: rotate(3deg); }
+}
+
+/* Unlocked (not opened yet) */
+.door.unlocked .panel { animation: glow 2.6s ease-in-out infinite; }
+.door.unlocked:hover .panel { transform: rotateY(-22deg); }
+@keyframes glow {
+  0%, 100% { box-shadow: inset 0 0 0 2px rgba(255,255,255,.2), 0 0 8px 1px rgba(244,197,66,.45); }
+  50% { box-shadow: inset 0 0 0 2px rgba(255,255,255,.3), 0 0 20px 6px rgba(244,197,66,.85); }
+}
+.door.today .num { animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+
+.door.opening .panel { transform: rotateY(-108deg) !important; animation: none; }
+
+/* Watched: stays swung open with a star badge */
+.door.watched .panel { transform: rotateY(-72deg); animation: none; filter: brightness(.9); }
+.door.watched:hover .panel { transform: rotateY(-95deg); }
+.badge {
+  position: absolute;
+  z-index: 4;
+  top: -6px; right: -6px;
+  width: clamp(20px, 2.6vw, 30px); aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--red-dark);
+  display: none;
+  place-items: center;
+  font-weight: 800;
+  font-size: clamp(11px, 1.4vw, 16px);
+  box-shadow: 0 2px 6px rgba(0,0,0,.5);
+}
+.door.watched .badge { display: grid; }
+
+/* Big door star */
+.star {
+  position: absolute;
+  z-index: 3;
+  top: 6%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(22px, 4vw, 46px);
+  filter: drop-shadow(0 0 10px #fff3a0);
+  animation: pulse 1.8s ease-in-out infinite;
+}
+
+/* ── Footer hill ──────────────────────────────────────── */
+.hill {
+  position: relative;
+  z-index: 1;
+  margin-top: 20px;
+  padding: 70px 16px 30px;
+  text-align: center;
+  color: #2b3f6b;
+  font-weight: 700;
+  background:
+    radial-gradient(ellipse 70% 60px at 25% 60px, var(--snow) 99%, transparent 100%),
+    radial-gradient(ellipse 60% 70px at 80% 70px, #e6eefc 99%, transparent 100%),
+    linear-gradient(transparent 70px, var(--snow) 70px);
+}
+.trees {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  font-size: clamp(26px, 4vw, 42px);
+  letter-spacing: clamp(2px, 3.5vw, 60px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-align: center;
+}
+.hill p { margin: 0; }
+
+/* ── Toast ────────────────────────────────────────────── */
+.toast {
+  position: fixed;
+  z-index: 70;
+  left: 50%;
+  bottom: 24px;
+  max-width: min(92vw, 440px);
+  padding: 14px 20px;
+  border-radius: 16px;
+  background: var(--cream);
+  color: var(--ink);
+  font-weight: 700;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0,0,0,.45), 0 0 0 4px var(--red);
+  transform: translate(-50%, calc(100% + 40px));
+  opacity: 0;
+  visibility: hidden;
+  transition: transform .35s cubic-bezier(.3, 1.5, .5, 1), opacity .25s, visibility 0s .35s;
+  pointer-events: none;
+}
+.toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; transition-delay: 0s; }
+
+/* ── Modal: a gift tag ────────────────────────────────── */
+.modal {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  max-width: min(94vw, 620px);
+  width: 100%;
+  overflow: visible;
+}
+.modal::backdrop {
+  background: rgba(5, 12, 30, .78);
+  backdrop-filter: blur(3px);
+}
+.modal[open] { animation: popin .45s cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes popin { from { transform: scale(.7) rotate(-4deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+
+.tag {
+  position: relative;
+  padding: clamp(18px, 3vw, 28px);
+  padding-top: 34px;
+  border-radius: 22px;
+  background: var(--cream);
+  color: var(--ink);
+  text-align: center;
+  border: 10px solid transparent;
+  background:
+    linear-gradient(var(--cream), var(--cream)) padding-box,
+    repeating-linear-gradient(45deg, var(--red) 0 12px, #fff 12px 24px) border-box;
+  box-shadow: 0 24px 60px rgba(0,0,0,.6);
+  max-height: 94vh;
+  overflow-y: auto;
+}
+.tag-hole {
+  position: absolute;
+  top: 10px; left: 50%;
+  width: 16px; height: 16px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: #ddd0b8;
+  box-shadow: inset 0 2px 3px rgba(0,0,0,.35);
+}
+.close {
+  position: absolute;
+  top: 8px; right: 10px;
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--red);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.close:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.tag-day {
+  margin: 0;
+  color: var(--green);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-size: 13px;
+}
+.tag h2 {
+  margin: 2px 0 14px;
+  font-family: "Mountains of Christmas", cursive;
+  font-size: clamp(28px, 5vw, 42px);
+  line-height: 1.05;
+  color: var(--red-dark);
+}
+.video-wrap {
+  position: relative;
+  width: 100%;
+  max-width: min(100%, 62vh);
+  margin: 0 auto;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #000;
+  box-shadow: 0 0 0 4px var(--gold), 0 8px 18px rgba(0,0,0,.3);
+}
+.video-wrap video { width: 100%; height: 100%; display: block; object-fit: cover; background: #000; }
+.filming {
+  position: absolute; inset: 0;
+  display: grid; place-content: center;
+  gap: 8px;
+  padding: 20px;
+  background: radial-gradient(circle, #2b4a8f, var(--night));
+  color: var(--snow);
+  font-size: 18px;
+}
+.filming[hidden] { display: none; }
+.filming-emoji { font-size: 64px; animation: bob 2s ease-in-out infinite; }
+.filming p { margin: 0; }
+.tag-desc {
+  margin: 16px auto 4px;
+  max-width: 46ch;
+  font-size: clamp(15px, 2vw, 18px);
+  line-height: 1.45;
+}
+
+/* ── Reduced motion ───────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition-duration: .01ms !important;
+  }
+  #snow { display: none; }
+}

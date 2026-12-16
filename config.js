@@ -1,0 +1,103 @@
+/*
+ * ─────────────────────────────────────────────────────────────
+ *  Bartholomew's Advent Calendar: the only file you need to edit
+ * ─────────────────────────────────────────────────────────────
+ *
+ *  Each day has:
+ *    title:        shown on the gift tag above the video
+ *    description:  the little blurb under the video
+ *    video:        the file name in /videos WITHOUT ".mp4"
+ *                  (its picture lives in /posters with the same name + ".jpg").
+ *                  Use null while the video isn't ready yet.
+ *
+ *  To reorder days, just swap the video/title/description lines around.
+ *  Doors unlock at midnight US Eastern time on their day (or any day after).
+ */
+window.ADVENT_CONFIG = {
+  year: 2026,
+  timeZone: "America/New_York",
+  recipient: "Emily",
+
+  days: [
+    { day: 1,  title: "Deck the Den!",
+      description: "Bartholomew kicks off the season by wrapping his whole den (and himself) in twinkly lights. Who needs a tree when you can BE the tree?",
+      video: "bartholomew_christmas_decorating" },
+
+    { day: 2,  title: "Bear Buddies",
+      description: "Bartholomew makes a new friend in the forest. He's a liiittle bit bigger than expected, but every bear needs a buddy!",
+      video: "bartholomew_bear_buddies" },
+
+    { day: 3,  title: "Chef Bartholomew",
+      description: "Flour everywhere, dough on his head, and a recipe he's mostly guessing at. Bartholomew is cooking up something special!",
+      video: "bartholomew_cooking_day" },
+
+    { day: 4,  title: "Hiking Day",
+      description: "Backpack on, boots laced: Bartholomew hops across streams and trails in search of the perfect mountain view.",
+      video: "bartholomew_hiking_day" },
+
+    { day: 5,  title: "Gone Fishin'",
+      description: "A quiet pond, a sunny dock and one very patient bear. Will Bartholomew reel in the big one, or just a lily pad?",
+      video: "bartholomew_fishing_day" },
+
+    { day: 6,  title: "Camping Day",
+      description: "Bartholomew pitches a tent under the pines. Just add a campfire, a starry sky, and maybe a marshmallow (or ten).",
+      video: "bartholomew_camping_day" },
+
+    { day: 7,  title: "Gym Day",
+      description: "No pain, no gain! Bartholomew pumps iron with his gummy bear workout crew. Sweatband: on. Muscles: pending.",
+      video: "bartholomew_gym_day" },
+
+    { day: 8,  title: "Spa Day",
+      description: "Cucumber eyes, green face mask, total relaxation. Bartholomew has earned a little pampering, and he's not sharing the robe.",
+      video: "bartholomew_spa_day" },
+
+    { day: 9,  title: "Beach Day",
+      description: "Sun hat? Check. Striped swim trunks? Check. Bartholomew trades the snow for sand and builds the beariest sandcastle ever.",
+      video: "bartholomew_beach_day" },
+
+    { day: 10, title: "Scuba Day",
+      description: "Bartholomew straps on his flippers and air tank and dives deep. Fish, coral and bubbles galore under the sea!",
+      video: "bartholomew_scuba_day" },
+
+    { day: 11, title: "Sir Bartholomew",
+      description: "Hear ye, hear ye! Brave Sir Bartholomew dons his helmet and sets out on a noble quest to defend the castle.",
+      video: "bartholomew_knight_day" },
+
+    { day: 12, title: "Wizard School",
+      description: "Robes on, wand ready: Bartholomew enrolls in wizard school. His first spell is going great. Probably.",
+      video: "bartholomew_wizard_school" },
+
+    { day: 13, title: "The Gumdrop Forest",
+      description: "Lollipop trees, candy-cane trails and gumdrops the size of boulders. Bartholomew has found the sweetest place on Earth!",
+      video: "bartholomew_gumdrop_forest" },
+
+    { day: 14, title: "One Giant Leap for Bear-kind",
+      description: "3… 2… 1… liftoff! Astronaut Bartholomew bounces across the moon in his very own space helmet.",
+      video: "bartholomew_moon_day" },
+
+    { day: 15, title: "Space Hero",
+      description: "In a galaxy far, far away… Bartholomew grabs his glowing space sword to save the universe, one heroic pose at a time.",
+      video: "bartholomew_space_hero" },
+
+    { day: 16, title: "Ski Day",
+      description: "Bartholomew hits the slopes! Graceful? Not exactly. A fluffy snowball by the bottom of the hill? Absolutely.",
+      video: "bartholomew_ski_day" },
+
+    { day: 17, title: "Bartholomew in the Big Apple",
+      description: "The bright lights of New York City! Bartholomew takes on the big city, one sidewalk stroll at a time.",
+      video: "bartholomew_new_york" },
+
+    { day: 18, title: "Date Day",
+      description: "Bow tie straightened, picnic packed, one milkshake with two straws. Bartholomew has a very special date under the blossoms. 💕",
+      video: "bartholomew_date_day" },
+
+    // ── Coming soon: drop the file in /videos and fill these in ──
+    { day: 19, title: "Day 19", description: "A brand-new Bartholomew adventure!", video: null },
+    { day: 20, title: "Day 20", description: "A brand-new Bartholomew adventure!", video: null },
+    { day: 21, title: "Day 21", description: "A brand-new Bartholomew adventure!", video: null },
+    { day: 22, title: "Day 22", description: "A brand-new Bartholomew adventure!", video: null },
+    { day: 23, title: "Day 23", description: "A brand-new Bartholomew adventure!", video: null },
+    { day: 24, title: "Day 24", description: "A brand-new Bartholomew adventure!", video: null },
+    { day: 25, title: "Merry Christmas!", description: "The grand finale! Bartholomew's biggest, merriest adventure of all.", video: null },
+  ],
+};
