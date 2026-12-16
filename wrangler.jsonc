@@ -1,0 +1,8 @@
+{
+  // Cloudflare Workers config: publishes the public/ folder as a static website.
+  "name": "emily-christmas-present",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public"
+  }
+}

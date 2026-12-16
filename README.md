@@ -3,18 +3,19 @@
 A Christmas advent calendar with one Bartholomew the Bear video behind each of 25 doors.
 Each door unlocks at **midnight US Eastern time** on its day in December 2026 and stays open after that.
 
-It's a plain static website: no build step, no server, no database. Cloudflare Pages hosts it for free.
+It's a plain static website: no build step, no server, no database. Cloudflare hosts it for free as a Worker with static assets.
 
 ## What's where
 
 | File | What it is |
 | --- | --- |
-| `config.js` | **The file you edit.** Each day's title, description and video name. |
-| `videos/` | The videos (`<name>.mp4`). Each must be under 25 MB. |
-| `posters/` | One still picture per video (`<name>.jpg`), shown behind the door and before the video plays. |
+| `public/config.js` | **The file you edit.** Each day's title, description and video name. |
+| `public/videos/` | The videos (`<name>.mp4`). Each must be under 25 MB. |
+| `public/posters/` | One still picture per video (`<name>.jpg`), shown behind the door and before the video plays. |
 | `tools/prepare-video.sh` | Gets a new video ready: converts it and makes its poster. |
-| `index.html`, `styles.css`, `app.js` | The website itself. |
-| `assets/bartholomew.jpg` | The portrait in the header. |
+| `public/index.html`, `styles.css`, `app.js` | The website itself. |
+| `public/assets/bartholomew.jpg` | The portrait in the header. |
+| `wrangler.jsonc` | Tells Cloudflare to publish only the `public/` folder. |
 
 ## Adding the remaining videos (days 19–25)
 
@@ -23,9 +24,9 @@ It's a plain static website: no build step, no server, no database. Cloudflare P
    ```bash
    tools/prepare-video.sh ~/Downloads/bartholomew_sledding_day.mp4
    ```
-   That writes `videos/bartholomew_sledding_day.mp4` and `posters/bartholomew_sledding_day.jpg`.
+   That writes `public/videos/bartholomew_sledding_day.mp4` and `public/posters/bartholomew_sledding_day.jpg`.
    If the poster frame looks odd, pick another second: `tools/prepare-video.sh file.mp4 3`
-3. In `config.js`, fill in that day:
+3. In `public/config.js`, fill in that day:
    ```js
    { day: 19, title: "Sledding Day",
      description: "Whee! Bartholomew zooms down the biggest hill in town.",
@@ -42,20 +43,22 @@ Until a day has a video, its door says "Bartholomew is still filming this one �
 ## Preview locally
 
 ```bash
-python3 -m http.server 8000
+python3 -m http.server 8000 --directory public
 ```
 
 Open http://localhost:8000. To pretend it's another day, add `?date=2026-12-24` to the URL.
 Opened doors are remembered in the browser. To reset them, clear the site data or use a private window.
 
-## Deploy to Cloudflare Pages (free)
+## Deploy to Cloudflare (free)
 
-1. Merge this branch into `main` on GitHub.
-2. Cloudflare dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git** → pick this repo.
-3. Settings: production branch `main`, framework preset **None**, build command *(leave empty)*, build output directory `/`.
-4. **Save and Deploy.** You'll get a free `https://<project>.pages.dev` URL. You can rename the project, or add a custom domain under **Custom domains**.
+The site is a Cloudflare **Worker** connected to this GitHub repo:
 
-Every push to `main` redeploys automatically.
+- Production branch: `main`
+- Build command: *(none)*
+- Deploy command: `npx wrangler deploy`. It reads `wrangler.jsonc` and uploads the `public/` folder.
+
+Every push to `main` should build and deploy in about a minute. Check **Workers & Pages → emily-christmas-present → Deployments**.
+If a push doesn't show up there, go to the **Builds** tab and start a build by hand.
 
 ## Good to know
 
