@@ -9,7 +9,8 @@
 
   // Scrambled door order, like a real advent calendar. Day 25 is the big door.
   const ORDER = [7, 19, 2, 13, 22, 10, 4, 16, 1, 24, 25, 11, 21, 5, 14, 8, 23, 18, 3, 12, 20, 9, 15, 6, 17];
-  const WRAPS = 5;
+  const WRAPS = 6;
+  const svg = (id, cls = "ico") => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
 
   // ── Dates (always judged in Eastern time) ─────────────────────────
   const partsFmt = new Intl.DateTimeFormat("en-US", {
@@ -63,17 +64,24 @@
     btn.type = "button";
     btn.className = "door" + (big ? " big" : "");
     btn.dataset.day = day;
+    const sparkles = big
+      ? [[14, 16, 0], [80, 12, .7], [86, 58, 1.3], [10, 64, 1.9], [48, 4, 2.4]]
+          .map(([x, y, d]) => `<svg class="sparkle" style="left:${x}%;top:${y}%;--sz:${8 + (x % 5) * 2}%;--d:${d}s" aria-hidden="true"><use href="#i-star"/></svg>`).join("")
+      : "";
     btn.innerHTML = `
       <span class="door-inside"></span>
       <span class="panel ${big ? "wrap-big" : "wrap-" + (i % WRAPS)}">
-        <span class="frost"></span>
-        <span class="bow"></span>
-        ${big ? '<span class="star">⭐</span>' : ""}
+        <span class="ribbon-v"></span>
+        <span class="ribbon-h"></span>
+        <span class="sheen"></span>
+        ${svg("i-bow", "bow")}
         <span class="num">${day}</span>
-        ${big ? '<span class="door-label">Christmas Day!</span>' : ""}
-        <span class="lock" aria-hidden="true">🔒</span>
+        ${big ? '<span class="big-label">Christmas Day!</span>' + sparkles : ""}
+        <span class="today-flag">Today</span>
+        <span class="frost"></span>
+        <span class="lock">${svg("i-lock")}</span>
       </span>
-      <span class="badge" aria-hidden="true">★</span>`;
+      <span class="badge">${svg("i-star")}</span>`;
     btn.addEventListener("click", () => onDoorClick(day, btn));
     grid.appendChild(btn);
     doors.set(day, btn);
@@ -94,7 +102,8 @@
     }
     const play = document.createElement("span");
     play.className = "play";
-    play.textContent = entry && entry.video ? "▶" : "🎬";
+    if (entry && entry.video) play.innerHTML = svg("i-play");
+    else play.textContent = "🎬";
     inside.appendChild(play);
   }
 
@@ -115,6 +124,10 @@
       btn.setAttribute("aria-label", label);
       btn.title = unlocked && entry ? entry.title : "";
     }
+    const available = Math.min(25, CFG.days.filter((d) => isUnlocked(d.day)).length);
+    const seen = [...opened].filter((d) => isUnlocked(d)).length;
+    document.getElementById("progress-text").textContent = `${seen} of ${available} opened`;
+    document.getElementById("progress-bar").style.width = `${available ? (seen / available) * 100 : 0}%`;
   }
 
   // ── Countdown ─────────────────────────────────────────────────────
@@ -132,7 +145,7 @@
   function tick() {
     const tk = todayKey();
     if (tk !== lastKey) { lastKey = tk; refreshDoors(); }
-    const bigLabel = doors.get(25).querySelector(".door-label");
+    const bigLabel = doors.get(25).querySelector(".big-label");
     const d25 = daysUntil(25);
     bigLabel.textContent = isUnlocked(25) ? "Merry Christmas!" : d25 === 1 ? "Christmas Eve!" : `Christmas in ${d25} days!`;
     const next = nextLockedDay();
@@ -195,7 +208,36 @@
   const filming = document.getElementById("filming");
   let musicWasOn = false;
 
+  const prevBtn = document.getElementById("prev");
+  const nextBtn = document.getElementById("next");
+  let currentDay = null;
+
+  function setNav(btn, day) {
+    const ok = day >= 1 && day <= 25 && isUnlocked(day);
+    btn.hidden = !(day >= 1 && day <= 25);
+    btn.disabled = !ok;
+    btn.querySelector("span").textContent = `Day ${day}`;
+    btn.setAttribute("aria-label", ok ? `Go to day ${day}` : `Day ${day} is still locked`);
+  }
+  function goTo(day) {
+    if (day < 1 || day > 25 || !isUnlocked(day)) return;
+    video.pause();
+    markOpened(day);
+    refreshDoors();
+    openModal(day);
+  }
+  prevBtn.addEventListener("click", () => goTo(currentDay - 1));
+  nextBtn.addEventListener("click", () => goTo(currentDay + 1));
+  modal.addEventListener("keydown", (e) => {
+    if (e.target === video) return;
+    if (e.key === "ArrowLeft") goTo(currentDay - 1);
+    if (e.key === "ArrowRight") goTo(currentDay + 1);
+  });
+
   function openModal(day) {
+    currentDay = day;
+    setNav(prevBtn, day - 1);
+    setNav(nextBtn, day + 1);
     const entry = byDay.get(day) || { title: `Day ${day}`, description: "", video: null };
     document.getElementById("modal-day").textContent = `December ${day}`;
     document.getElementById("modal-title").textContent = entry.title;
@@ -212,8 +254,10 @@
       video.hidden = true;
       filming.hidden = false;
     }
-    modal.showModal();
-    modal.querySelector(".close").focus();
+    if (!modal.open) {
+      modal.showModal();
+      modal.querySelector(".close").focus();
+    }
   }
   function closeModal() {
     video.pause();
@@ -370,26 +414,94 @@
   function updateBtn() {
     musicBtn.setAttribute("aria-pressed", String(Music.on));
     musicBtn.setAttribute("aria-label", Music.on ? "Stop Christmas music" : "Play Christmas music");
-    musicBtn.querySelector(".music-icon").textContent = Music.on ? "🔔" : "🔕";
+
   }
   musicBtn.addEventListener("click", () => {
     musicWasOn = false;
     Music.on ? Music.stop() : Music.start();
   });
 
-  // ── Fairy lights ──────────────────────────────────────────────────
-  const lights = document.querySelector(".lights");
-  const bulbColors = ["#ff3b4e", "#ffd23f", "#3ddc84", "#4fb3ff", "#ff8cd9"];
-  const bulbs = Math.max(10, Math.floor(innerWidth / 60));
-  for (let i = 0; i < bulbs; i++) {
+  // ── String of lights (SVG wire that sags between hooks) ──────────
+  const lightsSvg = document.querySelector(".lights");
+  const BULB_COLORS = ["#ff4d5e", "#ffd447", "#4fe08f", "#5cbcff", "#ff92dc"];
+  function drawLights() {
+    const w = document.documentElement.clientWidth;
+    const span = w < 600 ? 80 : 110;
+    const hooks = Math.max(3, Math.round(w / span));
+    const step = w / hooks;
+    const sag = 26, top = 4;
+    let d = `M0 ${top}`;
+    for (let k = 0; k < hooks; k++) d += ` Q${(k + .5) * step} ${top + sag * 2} ${(k + 1) * step} ${top}`;
+    let bulbs = "";
+    let n = 0;
+    for (let k = 0; k < hooks; k++) {
+      for (const t of [0.25, 0.5, 0.75]) {
+        // point on the quadratic curve
+        const x0 = k * step, x1 = (k + .5) * step, x2 = (k + 1) * step;
+        const y0 = top, y1 = top + sag * 2, y2 = top;
+        const x = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * x1 + t ** 2 * x2;
+        const y = (1 - t) ** 2 * y0 + 2 * (1 - t) * t * y1 + t ** 2 * y2;
+        const c = BULB_COLORS[n % BULB_COLORS.length];
+        const rot = (t - 0.5) * -40;
+        bulbs += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot})">
+          <rect class="cap" x="-3.5" y="-1" width="7" height="7" rx="1.5"/>
+          <ellipse class="bulb" style="--d:${(n % 4) * 0.6}s" cx="0" cy="14" rx="6" ry="9" fill="${c}" filter="url(#bulb-glow)"/>
+          <ellipse cx="-2" cy="11" rx="1.6" ry="3" fill="#fff" opacity=".55"/>
+        </g>`;
+        n++;
+      }
+    }
+    lightsSvg.setAttribute("viewBox", `0 0 ${w} 64`);
+    lightsSvg.innerHTML = `<defs><filter id="bulb-glow" x="-200%" y="-200%" width="500%" height="500%">
+        <feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter></defs><path class="wire" d="${d}"/>${bulbs}`;
+  }
+  drawLights();
+  let lightsW = innerWidth;
+  addEventListener("resize", () => { if (Math.abs(innerWidth - lightsW) > 40) { lightsW = innerWidth; drawLights(); } });
+
+  // ── Stars ─────────────────────────────────────────────────────────
+  const starsEl = document.querySelector(".stars");
+  for (let k = 0; k < 70; k++) {
     const s = document.createElement("span");
-    s.style.setProperty("--c", bulbColors[i % bulbColors.length]);
-    s.style.setProperty("--d", `${(i % 3) * 0.5}s`);
-    lights.appendChild(s);
+    s.style.left = `${Math.random() * 100}%`;
+    s.style.top = `${Math.random() * 85}%`;
+    s.style.setProperty("--s", `${(Math.random() * 2 + 1).toFixed(1)}px`);
+    s.style.setProperty("--d", `${(Math.random() * 3).toFixed(2)}s`);
+    starsEl.appendChild(s);
   }
 
+  // ── Wreath around Bartholomew ─────────────────────────────────────
+  (function drawWreath() {
+    const greens = ["#1f5c3b", "#2b7a4c", "#3a9160", "#17492e"];
+    let out = "";
+    const N = 46;
+    for (let k = 0; k < N; k++) {
+      const a = (k / N) * Math.PI * 2;
+      for (const [r, off] of [[84, 0], [74, .5], [92, .25]]) {
+        const aa = a + (off * Math.PI * 2) / N;
+        const x = 100 + Math.cos(aa) * r, y = 100 + Math.sin(aa) * r;
+        const deg = (aa * 180) / Math.PI + 90 + (k % 2 ? 25 : -25);
+        out += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="5" ry="12" fill="${greens[(k + r) % 4]}" transform="rotate(${deg.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
+      }
+    }
+    for (let k = 0; k < 14; k++) {
+      const a = (k / 14) * Math.PI * 2 + 0.2;
+      const r = k % 2 ? 80 : 90;
+      const x = 100 + Math.cos(a) * r, y = 100 + Math.sin(a) * r;
+      out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="#d42a3f"/><circle cx="${(x - 1.5).toFixed(1)}" cy="${(y - 1.5).toFixed(1)}" r="1.5" fill="#fff" opacity=".7"/>`;
+    }
+    for (let k = 0; k < 10; k++) {
+      const a = (k / 10) * Math.PI * 2 + 0.55;
+      const x = 100 + Math.cos(a) * 86, y = 100 + Math.sin(a) * 86;
+      out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="#f2c14e"/>`;
+    }
+    document.querySelector(".wreath").innerHTML = out;
+  })();
+
   // ── Words ─────────────────────────────────────────────────────────
-  document.getElementById("for-whom").textContent = `December 1–25, just for ${CFG.recipient} 💝`;
+  document.getElementById("subtitle").textContent =
+    `A new Bartholomew adventure behind every door, December 1–25, just for ${CFG.recipient}\u00a0💝`;
 
   refreshDoors();
   tick();

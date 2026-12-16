@@ -5,39 +5,191 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Bartholomew's Advent Calendar</title>
   <meta name="description" content="A new Bartholomew the Bear adventure behind every door, December 1–25.">
-  <meta name="theme-color" content="#0b1a3a">
+  <meta name="theme-color" content="#0a1633">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐻</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <!-- Reusable icons -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="g-bow-shade" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".35"/>
+        <stop offset=".55" stop-color="#fff" stop-opacity="0"/>
+        <stop offset="1" stop-color="#000" stop-opacity=".25"/>
+      </linearGradient>
+    </defs>
+    <symbol id="i-bow" viewBox="0 0 120 80">
+      <!-- tails -->
+      <path d="M56 40 L36 76 L45 72 L50 80 L60 44 Z" fill="currentColor"/>
+      <path d="M64 40 L84 76 L75 72 L70 80 L60 44 Z" fill="currentColor"/>
+      <path d="M56 40 L36 76 L45 72 L50 80 L60 44 Z M64 40 L84 76 L75 72 L70 80 L60 44 Z" fill="#000" opacity=".18"/>
+      <!-- loops -->
+      <path d="M58 38 C40 8 6 4 6 26 C6 46 36 46 58 40 Z" fill="currentColor"/>
+      <path d="M62 38 C80 8 114 4 114 26 C114 46 84 46 62 40 Z" fill="currentColor"/>
+      <path d="M58 38 C40 8 6 4 6 26 C6 46 36 46 58 40 Z M62 38 C80 8 114 4 114 26 C114 46 84 46 62 40 Z" fill="url(#g-bow-shade)"/>
+      <path d="M56 37 C42 18 20 14 18 26 C17 34 34 38 56 39 Z M64 37 C78 18 100 14 102 26 C103 34 86 38 64 39 Z" fill="#000" opacity=".16"/>
+      <!-- knot -->
+      <rect x="50" y="28" width="20" height="22" rx="7" fill="currentColor"/>
+      <rect x="50" y="28" width="20" height="22" rx="7" fill="url(#g-bow-shade)"/>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24">
+      <path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+      <rect x="4" y="10" width="16" height="12" rx="3" fill="currentColor"/>
+      <circle cx="12" cy="15.5" r="1.8" fill="#0a1633"/>
+    </symbol>
+    <symbol id="i-star" viewBox="0 0 24 24">
+      <path d="M12 1.8l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9l7.1-.6z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24">
+      <path d="M12 3a6 6 0 0 0-6 6v4.2L4.2 16.5h15.6L18 13.2V9a6 6 0 0 0-6-6z" fill="currentColor"/>
+      <circle cx="12" cy="19.2" r="2.2" fill="currentColor"/>
+      <circle cx="12" cy="2.6" r="1.4" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-snowflake" viewBox="0 0 24 24">
+      <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none">
+        <path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/>
+        <path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2M4 10.6l3.2-.9-.8-3.2M20 13.4l-3.2.9.8 3.2M4 13.4l3.2.9-.8 3.2M20 10.6l-3.2-.9.8-3.2"/>
+      </g>
+    </symbol>
+    <symbol id="i-holly" viewBox="0 0 100 70">
+      <path d="M50 38 C38 20 22 22 8 10 C12 22 4 26 10 34 C4 40 12 46 8 54 C24 46 36 52 50 38 Z" fill="#2f7a4f"/>
+      <path d="M50 38 C62 20 78 22 92 10 C88 22 96 26 90 34 C96 40 88 46 92 54 C76 46 64 52 50 38 Z" fill="#256b43"/>
+      <path d="M50 38 C38 30 24 30 12 26 M50 38 C62 30 76 30 88 26" stroke="#1b4f31" stroke-width="2" fill="none"/>
+      <circle cx="44" cy="40" r="8" fill="#d42a3f"/><circle cx="56" cy="41" r="8" fill="#c21f35"/><circle cx="50" cy="31" r="8" fill="#e0384c"/>
+      <circle cx="47" cy="28" r="2.4" fill="#fff" opacity=".7"/>
+    </symbol>
+  </svg>
+
+  <div class="sky" aria-hidden="true">
+    <div class="moon"></div>
+    <div class="stars"></div>
+  </div>
   <canvas id="snow" aria-hidden="true"></canvas>
   <canvas id="confetti" aria-hidden="true"></canvas>
 
-  <div class="lights" aria-hidden="true"></div>
+  <svg class="lights" aria-hidden="true"></svg>
 
   <button id="music" class="music-toggle" type="button" aria-pressed="false" aria-label="Play Christmas music">
-    <span class="music-icon" aria-hidden="true">🔕</span>
+    <svg class="ico"><use href="#i-bell"/></svg>
+    <span class="music-slash" aria-hidden="true"></span>
   </button>
 
   <header class="hero">
     <div class="portrait" aria-hidden="true">
+      <svg class="wreath" viewBox="0 0 200 200"></svg>
       <img src="assets/bartholomew.jpg" alt="" width="180" height="180">
-      <span class="portrait-wave">👋</span>
+      <svg class="wreath-bow"><use href="#i-bow"/></svg>
     </div>
-    <h1>Bartholomew's<br><span>Advent Calendar</span></h1>
-    <p class="subtitle">A new adventure behind every door, <span id="for-whom"></span></p>
-    <p id="countdown" class="countdown" aria-live="polite"></p>
+    <h1><span class="t1">Bartholomew's</span><span class="t2">Advent Calendar</span></h1>
+    <p class="subtitle" id="subtitle"></p>
+    <div class="status">
+      <p id="countdown" class="pill countdown" aria-live="polite"></p>
+      <div class="pill progress" id="progress">
+        <svg class="ico"><use href="#i-star"/></svg>
+        <span id="progress-text"></span>
+        <span class="cane"><span id="progress-bar"></span></span>
+      </div>
+    </div>
   </header>
 
   <main>
-    <div id="grid" class="grid" aria-label="Advent calendar doors"></div>
+    <div class="board">
+      <svg class="snowcap" viewBox="0 0 1000 30" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 18 C20 8 45 6 70 12 C95 4 130 2 160 10 C190 3 225 4 250 11 C280 2 320 1 350 9 C380 4 410 6 440 12 C470 2 510 0 545 9 C575 3 610 4 640 11 C670 3 705 2 735 10 C765 4 800 5 830 12 C860 3 900 1 930 9 C955 5 980 7 1000 14 V21 H0 Z" fill="#fff"/>
+        <path d="M40 19 L45 30 L50 19 Z M113 19 L118 27 L123 19 Z M186 19 L191 30 L196 19 Z M259 19 L264 27 L269 19 Z M332 19 L337 30 L342 19 Z M405 19 L410 27 L415 19 Z M478 19 L483 30 L488 19 Z M551 19 L556 27 L561 19 Z M624 19 L629 30 L634 19 Z M697 19 L702 27 L707 19 Z M770 19 L775 30 L780 19 Z M843 19 L848 27 L853 19 Z M916 19 L921 30 L926 19 Z M989 19 L994 27 L999 19 Z" fill="#e8f1ff"/>
+      </svg>
+      <svg class="holly holly-l" aria-hidden="true"><use href="#i-holly"/></svg>
+      <svg class="holly holly-r" aria-hidden="true"><use href="#i-holly"/></svg>
+      <div id="grid" class="grid" aria-label="Advent calendar doors"></div>
+    </div>
   </main>
 
-  <footer class="hill">
-    <div class="trees" aria-hidden="true">🌲 🎄 🌲 ⛄ 🌲 🎄 🌲</div>
+  <footer class="village" aria-hidden="true">
+    <svg viewBox="0 0 1440 300" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <linearGradient id="g-hill-back" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9d8f2"/><stop offset="1" stop-color="#9fb4dc"/></linearGradient>
+        <linearGradient id="g-hill-front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe8f8"/></linearGradient>
+        <radialGradient id="g-window" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe7a3"/><stop offset="1" stop-color="#ffb84a"/></radialGradient>
+        <radialGradient id="g-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffcf6b" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/></radialGradient>
+        <g id="pine">
+          <path d="M0 0 L-22 34 H-10 L-30 64 H-14 L-38 98 H38 L14 64 H30 L10 34 H22 Z" fill="#1d4a46"/>
+          <path d="M0 0 L-14 22 Q0 28 14 22 Z M-10 34 L-22 52 Q0 60 22 52 L10 34 Q0 40 -10 34 Z M-14 64 L-28 86 Q0 94 28 86 L14 64 Q0 70 -14 64 Z" fill="#f4f8ff"/>
+          <rect x="-5" y="98" width="10" height="12" fill="#4a3426"/>
+        </g>
+      </defs>
+      <path d="M0 150 C200 90 380 120 560 140 S900 80 1120 120 S1360 110 1440 100 V300 H0 Z" fill="url(#g-hill-back)"/>
+      <use href="#pine" transform="translate(140 72) scale(.7)" opacity=".65"/>
+      <use href="#pine" transform="translate(190 86) scale(.55)" opacity=".65"/>
+      <use href="#pine" transform="translate(1010 52) scale(.75)" opacity=".65"/>
+      <use href="#pine" transform="translate(1070 70) scale(.58)" opacity=".65"/>
+      <use href="#pine" transform="translate(1320 46) scale(.7)" opacity=".65"/>
+
+      <!-- cabin -->
+      <g transform="translate(420 118)">
+        <circle cx="70" cy="70" r="90" fill="url(#g-glow)"/>
+        <rect x="18" y="52" width="104" height="66" fill="#7a4a2e"/>
+        <path d="M18 64 H122 M18 78 H122 M18 92 H122 M18 106 H122" stroke="#5f3820" stroke-width="2"/>
+        <rect x="88" y="10" width="14" height="34" fill="#6b5a52"/>
+        <path d="M4 58 L70 6 L136 58 Z" fill="#8a2f2f"/>
+        <path d="M0 60 Q70 -6 140 60 Q132 50 70 14 Q8 50 0 60 Z" fill="#fff"/>
+        <path d="M2 58 Q20 66 36 60 Q54 68 70 60 Q88 68 104 60 Q120 68 138 58" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <rect x="34" y="72" width="26" height="24" rx="3" fill="url(#g-window)"/>
+        <path d="M47 72 V96 M34 84 H60" stroke="#7a4a2e" stroke-width="3"/>
+        <rect x="80" y="76" width="24" height="42" rx="3" fill="#4a2a18"/>
+        <circle cx="99" cy="98" r="2" fill="#f4c542"/>
+        <circle cx="92" cy="66" r="9" fill="none" stroke="#2f7a4f" stroke-width="5"/>
+        <circle cx="92" cy="58" r="2.5" fill="#d42a3f"/>
+        <g class="smoke" fill="#fff" opacity=".55"><circle cx="95" cy="0" r="7"/><circle cx="102" cy="-16" r="9"/><circle cx="96" cy="-34" r="11"/></g>
+      </g>
+
+      <path d="M0 220 C180 170 360 200 540 210 S880 160 1080 190 S1340 180 1440 170 V300 H0 Z" fill="url(#g-hill-front)"/>
+
+      <use href="#pine" transform="translate(70 128) scale(.95)"/>
+      <use href="#pine" transform="translate(630 146) scale(.75)"/>
+      <use href="#pine" transform="translate(370 160) scale(.6)"/>
+      <use href="#pine" transform="translate(1180 108) scale(1)"/>
+      <use href="#pine" transform="translate(1250 132) scale(.7)"/>
+      <use href="#pine" transform="translate(1390 120) scale(.85)"/>
+
+      <!-- lamp post -->
+      <g transform="translate(905 120)">
+        <circle cx="0" cy="8" r="40" fill="url(#g-glow)"/>
+        <rect x="-3" y="10" width="6" height="74" fill="#2a3350"/>
+        <path d="M-10 -6 H10 L8 18 H-8 Z" fill="url(#g-window)" stroke="#2a3350" stroke-width="3"/>
+        <path d="M-14 -6 H14 L0 -16 Z" fill="#2a3350"/>
+        <path d="M-15 -8 Q0 -22 15 -8" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>
+      </g>
+
+      <!-- snowman -->
+      <g transform="translate(770 140)">
+        <ellipse cx="0" cy="62" rx="30" ry="8" fill="#c9d6ee"/>
+        <circle cx="0" cy="40" r="26" fill="#fff"/>
+        <circle cx="0" cy="6" r="18" fill="#fff"/>
+        <path d="M-16 18 Q0 26 16 18 L18 24 Q0 32 -18 24 Z" fill="#d42a3f"/>
+        <path d="M10 22 L18 44 L24 40 L14 20 Z" fill="#b81d33"/>
+        <circle cx="-6" cy="2" r="2.2" fill="#2a2a2a"/><circle cx="6" cy="2" r="2.2" fill="#2a2a2a"/>
+        <path d="M0 7 L14 10 L0 11 Z" fill="#f08a2a"/>
+        <circle cx="0" cy="34" r="2.4" fill="#2a2a2a"/><circle cx="0" cy="44" r="2.4" fill="#2a2a2a"/>
+        <rect x="-14" y="-18" width="28" height="8" rx="2" fill="#2a2a2a"/>
+        <rect x="-9" y="-34" width="18" height="18" rx="2" fill="#2a2a2a"/>
+        <rect x="-9" y="-22" width="18" height="4" fill="#d42a3f"/>
+        <path d="M-24 34 L-44 18 M-38 23 L-44 28" stroke="#5a3a24" stroke-width="3" stroke-linecap="round"/>
+        <path d="M24 34 L44 20 M38 24 L42 16" stroke="#5a3a24" stroke-width="3" stroke-linecap="round"/>
+      </g>
+
+      <!-- presents in the snow -->
+      <g transform="translate(990 196)">
+        <rect x="0" y="10" width="34" height="28" rx="2" fill="#c21f35"/><rect x="14" y="10" width="6" height="28" fill="#f4c542"/>
+        <rect x="-2" y="4" width="38" height="9" rx="2" fill="#d42a3f"/><rect x="14" y="4" width="6" height="9" fill="#f4c542"/>
+        <rect x="40" y="18" width="26" height="20" rx="2" fill="#2f7a4f"/><rect x="50" y="18" width="5" height="20" fill="#fff"/>
+        <rect x="38" y="13" width="30" height="7" rx="2" fill="#3a8c5c"/>
+      </g>
+    </svg>
   </footer>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -56,6 +208,10 @@
         </div>
       </div>
       <p class="tag-desc" id="modal-desc"></p>
+      <nav class="tag-nav" aria-label="Other days">
+        <button type="button" class="nav-btn" id="prev">‹ <span></span></button>
+        <button type="button" class="nav-btn" id="next"><span></span> ›</button>
+      </nav>
     </div>
   </dialog>
 
