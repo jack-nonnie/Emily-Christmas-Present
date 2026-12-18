@@ -91,12 +91,27 @@ window.ADVENT_CONFIG = {
       description: "Bow tie straightened, picnic packed, one milkshake with two straws. Bartholomew has a very special date under the blossoms. 💕",
       video: "bartholomew_date_day" },
 
+    { day: 19, title: "Baseball Game",
+      description: "Take me out to the ballgame! Bartholomew suits up in pinstripes and cheers from the stands with popcorn in one paw and cotton candy in the other.",
+      video: "bartholomew_baseball_game" },
+
+    { day: 20, title: "Laundry Day",
+      description: "Bartholomew tackles a mountain of laundry… and somehow ends up inside the washing machine. Spin cycle: activated! Fluffiest bear in town, coming right up.",
+      video: "bartholomew_laundry_day" },
+
+    { day: 21, title: "Science Day",
+      description: "Goggles on, lab coat buttoned! Professor Bartholomew mixes bubbling potions and fizzy experiments. Results may include balloons.",
+      video: "bartholomew_science_day" },
+
+    { day: 22, title: "Rainy Day",
+      description: "Raincoat, red boots and a polka-dot umbrella. Bartholomew splashes through every puddle, then cozies up by the window with a warm drink.",
+      video: "bartholomew_rainy_day" },
+
+    { day: 23, title: "Trip to the Zoo",
+      description: "Elephants, pandas, giraffes and penguins! Bartholomew makes a whole zoo full of new friends in one wild day.",
+      video: "bartholomew_zoo_day" },
+
     // ── Coming soon: drop the file in /videos and fill these in ──
-    { day: 19, title: "Day 19", description: "A brand-new Bartholomew adventure!", video: null },
-    { day: 20, title: "Day 20", description: "A brand-new Bartholomew adventure!", video: null },
-    { day: 21, title: "Day 21", description: "A brand-new Bartholomew adventure!", video: null },
-    { day: 22, title: "Day 22", description: "A brand-new Bartholomew adventure!", video: null },
-    { day: 23, title: "Day 23", description: "A brand-new Bartholomew adventure!", video: null },
     { day: 24, title: "Day 24", description: "A brand-new Bartholomew adventure!", video: null },
     { day: 25, title: "Merry Christmas!", description: "The grand finale! Bartholomew's biggest, merriest adventure of all.", video: null },
   ],
