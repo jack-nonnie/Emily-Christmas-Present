@@ -111,8 +111,11 @@ window.ADVENT_CONFIG = {
       description: "Elephants, pandas, giraffes and penguins! Bartholomew makes a whole zoo full of new friends in one wild day.",
       video: "bartholomew_zoo_day" },
 
-    // ── Coming soon: drop the file in /videos and fill these in ──
-    { day: 24, title: "Day 24", description: "A brand-new Bartholomew adventure!", video: null },
+    { day: 24, title: "DINOSAUR",
+      description: "Safari hat on, Bartholomew heads into a land before time! A trembling glass of water, an egg that hatches a brand-new baby dino, a ride on a long-neck's back… and one VERY big eye peeking through the ferns. Roar! 🦖",
+      video: "bartholomew_dino_park" },
+
+    // ── Coming soon: drop the file in /videos and fill this in ──
     { day: 25, title: "Merry Christmas!", description: "The grand finale! Bartholomew's biggest, merriest adventure of all.", video: null },
   ],
 };
