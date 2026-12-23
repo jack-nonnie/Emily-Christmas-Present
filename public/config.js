@@ -115,7 +115,8 @@ window.ADVENT_CONFIG = {
       description: "Safari hat on, Bartholomew heads into a land before time! A trembling glass of water, an egg that hatches a brand-new baby dino, a ride on a long-neck's back… and one VERY big eye peeking through the ferns. Roar! 🦖",
       video: "bartholomew_dino_park" },
 
-    // ── Coming soon: drop the file in /videos and fill this in ──
-    { day: 25, title: "Merry Christmas!", description: "The grand finale! Bartholomew's biggest, merriest adventure of all.", video: null },
+    { day: 25, title: "Merry Christmas!",
+      description: "Bartholomew joins Santa for the biggest night of the year! A sleigh ride over snowy rooftops, a seat on a reindeer's back, a squeeze down the chimney… and one very special delivery. 🎅🎄❤️",
+      video: "bartholomew_santa_adventure" },
   ],
 };

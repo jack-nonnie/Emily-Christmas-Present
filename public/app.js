@@ -191,19 +191,65 @@
       return;
     }
     const alreadyOpen = opened.has(day);
+    if (day === 25) { markOpened(25); grandFinale(btn, !alreadyOpen); return; }
     btn.classList.add("opening");
     markOpened(day);
     const delay = alreadyOpen || reduceMotion ? 50 : 650;
-    if (day === 25) burstConfetti();
     setTimeout(() => {
       btn.classList.remove("opening");
       refreshDoors();
       openModal(day);
-    }, day === 25 && !reduceMotion ? 1200 : delay);
+    }, delay);
   }
+
+  // ── Day 25: the grand finale ──────────────────────────────────────
+  const finaleEl = document.getElementById("finale");
+  document.getElementById("finale-title").textContent = `Merry Christmas, ${CFG.recipient}!`;
+  let finaleTimers = [], finaleRunning = false;
+
+  function grandFinale(btn, full) {
+    const r = btn.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    if (reduceMotion) { refreshDoors(); openModal(25); return; }
+    if (!full) {
+      btn.classList.add("opening");
+      Music.chime();
+      fxPage.burst(cx, cy, 140);
+      setTimeout(() => { btn.classList.remove("opening"); refreshDoors(); openModal(25); }, 900);
+      return;
+    }
+    finaleRunning = true;
+    btn.classList.add("rumble");
+    const at = (ms, fn) => finaleTimers.push(setTimeout(fn, ms));
+    at(650, () => {
+      btn.classList.remove("rumble");
+      btn.classList.add("opening");
+      finaleEl.hidden = false;
+      requestAnimationFrame(() => finaleEl.classList.add("show"));
+      Music.chime();
+      fxPage.burst(cx, cy, Math.round(220 * Math.min(1, Math.max(.45, innerWidth / 1000))));
+      fxPage.show(9, 2800);
+    });
+    at(950, () => finaleEl.classList.add("banner-in"));
+    at(2200, () => fxPage.burst(innerWidth / 2, innerHeight * 0.42, 120));
+    at(4000, () => endFinale(btn));
+  }
+  function endFinale(btn) {
+    if (!finaleRunning) return;
+    finaleRunning = false;
+    finaleTimers.forEach(clearTimeout);
+    finaleTimers = [];
+    finaleEl.classList.remove("show", "banner-in");
+    setTimeout(() => { finaleEl.hidden = true; }, 500);
+    btn.classList.remove("rumble", "opening");
+    refreshDoors();
+    openModal(25);
+  }
+  finaleEl.addEventListener("click", () => endFinale(doors.get(25)));
 
   // ── Modal ─────────────────────────────────────────────────────────
   const modal = document.getElementById("modal");
+  const fxCanvas = document.getElementById("confetti-modal");
   const video = document.getElementById("video");
   const filming = document.getElementById("filming");
   let musicWasOn = false;
@@ -224,6 +270,7 @@
     video.pause();
     markOpened(day);
     refreshDoors();
+    if (day === 25) Music.chime();
     openModal(day);
   }
   prevBtn.addEventListener("click", () => goTo(currentDay - 1));
@@ -254,10 +301,15 @@
       video.hidden = true;
       filming.hidden = false;
     }
+    const finale = day === 25;
+    modal.classList.toggle("is-finale", finale);
+    fxModal.clear();
+    fxCanvas.classList.remove("front");
     if (!modal.open) {
       modal.showModal();
       modal.querySelector(".close").focus();
     }
+    if (finale && !reduceMotion) fxModal.rain(4500);
   }
   function closeModal() {
     video.pause();
@@ -265,10 +317,20 @@
   }
   modal.addEventListener("close", () => {
     video.pause();
+    fxModal.clear();
     if (musicWasOn) { musicWasOn = false; Music.start(); }
   });
   modal.querySelector(".close").addEventListener("click", closeModal);
   modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+  // When the Christmas video finishes: one more round of fireworks.
+  video.addEventListener("ended", () => {
+    if (currentDay !== 25 || reduceMotion) return;
+    fxCanvas.classList.add("front");
+    Music.chime();
+    fxModal.show(10, 3200);
+    setTimeout(() => fxModal.burst(innerWidth / 2, innerHeight * 0.35, 200), 400);
+    setTimeout(() => fxModal.rain(3500), 900);
+  });
   video.addEventListener("play", () => {
     if (Music.on) { musicWasOn = true; Music.stop(); }
   });
@@ -311,42 +373,116 @@
     })();
   }
 
-  // ── Confetti (Christmas Day) ──────────────────────────────────────
-  function burstConfetti() {
-    if (reduceMotion) return;
-    const c = document.getElementById("confetti");
-    const ctx = c.getContext("2d");
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    c.width = innerWidth * dpr; c.height = innerHeight * dpr;
-    const colors = ["#f4c542", "#ffe78c", "#c8102e", "#1f7a3a", "#ffffff"];
-    const ox = c.width / 2, oy = c.height * 0.45;
-    const bits = Array.from({ length: 220 }, () => {
-      const a = Math.random() * Math.PI * 2, sp = (Math.random() * 9 + 4) * dpr;
-      return {
-        x: ox, y: oy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 6 * dpr,
-        w: (Math.random() * 8 + 4) * dpr, h: (Math.random() * 5 + 3) * dpr,
-        rot: Math.random() * 6, vr: Math.random() * 0.3 - 0.15,
-        color: colors[(Math.random() * colors.length) | 0], star: Math.random() < 0.25,
-      };
-    });
-    const start = performance.now();
-    (function frame(t) {
-      const el = t - start;
-      ctx.clearRect(0, 0, c.width, c.height);
-      for (const b of bits) {
-        b.vy += 0.22 * dpr; b.vx *= 0.99; b.x += b.vx; b.y += b.vy; b.rot += b.vr;
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, 1 - el / 4000);
-        ctx.translate(b.x, b.y); ctx.rotate(b.rot);
-        ctx.fillStyle = b.color;
-        if (b.star) { ctx.font = `${b.w * 2}px serif`; ctx.fillText("★", -b.w, b.w); }
-        else ctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
-        ctx.restore();
+  // ── Fireworks + confetti engine (Christmas Day) ───────────────────
+  function makeFx(canvas) {
+    const ctx = canvas.getContext("2d");
+    let parts = [], rockets = [], rainUntil = 0, running = false, dpr = 1;
+    const PALETTES = [
+      ["#ffd65c", "#fff0b8", "#f2c14e"], ["#ff4d5e", "#ffb3bd", "#ff8a95"],
+      ["#4fe08f", "#b9f5d0", "#2fbf71"], ["#ffffff", "#dfe9ff", "#fff6d6"], ["#7cc8ff", "#d4ecff", "#ffd65c"],
+    ];
+    const CONFETTI = ["#f2c14e", "#ffe27e", "#c21f35", "#2f7a4f", "#ffffff", "#ff92dc"];
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    function size() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    }
+    function start() { size(); if (!running) { running = true; requestAnimationFrame(frame); } }
+    function explode(x, y) {
+      const pal = PALETTES[(Math.random() * PALETTES.length) | 0];
+      const n = 80;
+      for (let k = 0; k < n; k++) {
+        const a = (k / n) * Math.PI * 2 + rnd(-.05, .05), sp = rnd(1.5, 5.5) * dpr;
+        parts.push({ kind: "spark", x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: .045 * dpr, drag: .985,
+          life: 1, decay: rnd(.009, .016), r: rnd(1.4, 2.6) * dpr, color: pal[k % pal.length] });
       }
-      if (el < 4000) requestAnimationFrame(frame);
-      else ctx.clearRect(0, 0, c.width, c.height);
-    })(start);
+      parts.push({ kind: "flash", x, y, life: 1, decay: .08, r: 60 * dpr, color: pal[0] });
+    }
+    function frame() {
+      const w = canvas.width, h = canvas.height;
+      // fade the previous frame a little: gives sparks glowing trails
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.fillStyle = "rgba(0,0,0,.28)";
+      ctx.fillRect(0, 0, w, h);
+      if (performance.now() < rainUntil) {
+        for (let k = 0; k < 3; k++) parts.push(confettiPiece(rnd(0, w), -10 * dpr, rnd(-1, 1) * dpr, rnd(1, 3) * dpr, .03));
+      }
+      rockets = rockets.filter((r) => {
+        r.t++;
+        r.x += r.vx; r.y += r.vy;
+        ctx.globalCompositeOperation = "lighter";
+        ctx.fillStyle = "#fff3c4";
+        ctx.beginPath(); ctx.arc(r.x, r.y, 2.2 * dpr, 0, Math.PI * 2); ctx.fill();
+        parts.push({ kind: "spark", x: r.x, y: r.y, vx: rnd(-.3, .3) * dpr, vy: rnd(.5, 1.2) * dpr, g: 0, drag: .96,
+          life: .7, decay: .05, r: 1.3 * dpr, color: "#ffd65c" });
+        if (r.t >= r.steps) { explode(r.x, r.y); return false; }
+        return true;
+      });
+      parts = parts.filter((p) => {
+        p.life -= p.decay;
+        if (p.life <= 0 || p.y > h + 40) return false;
+        if (p.kind === "flash") {
+          ctx.globalCompositeOperation = "lighter";
+          const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+          g.addColorStop(0, `rgba(255,248,220,${(p.life * .55).toFixed(3)})`); g.addColorStop(1, "rgba(255,248,220,0)");
+          ctx.fillStyle = g; ctx.fillRect(p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
+          return true;
+        }
+        p.vx *= p.drag; p.vy = p.vy * p.drag + p.g; p.x += p.vx; p.y += p.vy;
+        if (p.kind === "spark") {
+          ctx.globalCompositeOperation = "lighter";
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        } else {
+          p.rot += p.vr;
+          ctx.globalCompositeOperation = "source-over";
+          ctx.globalAlpha = Math.min(1, p.life * 2);
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.color;
+          if (p.star) { ctx.font = `${p.w * 2.2}px serif`; ctx.fillText("★", -p.w, p.w); }
+          else ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.rot * 2)) + 1);
+          ctx.restore();
+        }
+        ctx.globalAlpha = 1;
+        return true;
+      });
+      if (parts.length || rockets.length || performance.now() < rainUntil) requestAnimationFrame(frame);
+      else { running = false; ctx.clearRect(0, 0, w, h); }
+    }
+    function confettiPiece(x, y, vx, vy, g) {
+      return { kind: "confetti", x, y, vx, vy, g: g * dpr * 4, drag: .99, life: 1, decay: rnd(.003, .006),
+        w: rnd(5, 10) * dpr, h: rnd(4, 7) * dpr, rot: rnd(0, 6), vr: rnd(-.15, .15),
+        color: CONFETTI[(Math.random() * CONFETTI.length) | 0], star: Math.random() < .22 };
+    }
+    return {
+      /** Rocket from the bottom that bursts at (x, y), in CSS pixels. */
+      firework(x, y) {
+        start();
+        const sx = (x + rnd(-80, 80)) * dpr, sy = canvas.height, steps = Math.round(rnd(38, 52));
+        rockets.push({ x: sx, y: sy, vx: (x * dpr - sx) / steps, vy: (y * dpr - sy) / steps, t: 0, steps });
+      },
+      /** Confetti and stars exploding out of a point, in CSS pixels. */
+      burst(x, y, n = 180) {
+        start();
+        for (let k = 0; k < n; k++) {
+          const a = rnd(0, Math.PI * 2), sp = rnd(3, 12) * dpr;
+          parts.push(confettiPiece(x * dpr, y * dpr, Math.cos(a) * sp, Math.sin(a) * sp - 5 * dpr, .05));
+        }
+      },
+      /** Gentle confetti falling from the top for `ms` milliseconds. */
+      rain(ms) { start(); rainUntil = performance.now() + ms; },
+      /** A volley of fireworks over `ms` milliseconds. */
+      show(count, ms) {
+        for (let k = 0; k < count; k++) {
+          setTimeout(() => this.firework(rnd(.12, .88) * innerWidth, rnd(.12, .42) * innerHeight), (k / count) * ms + rnd(0, 150));
+        }
+      },
+      clear() { parts = []; rockets = []; rainUntil = 0; },
+    };
   }
+  const fxPage = makeFx(document.getElementById("confetti"));
+  const fxModal = makeFx(document.getElementById("confetti-modal"));
 
   // ── Music: soft Jingle Bells (public domain) on Web Audio bells ──
   const Music = (() => {
@@ -362,6 +498,11 @@
     const bass = { [C]: -12, [E]: -12, [F]: -7, [G]: -5, [D]: -5 };
     const BEAT = 0.3;
     let ctx, master, timer, on = false, nextTime = 0, idx = 0;
+    function ensure() {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (!master) { master = ctx.createGain(); master.gain.value = 0.5; master.connect(ctx.destination); }
+      ctx.resume();
+    }
 
     function bell(semi, t, dur, vol) {
       const f = 523.25 * Math.pow(2, semi / 12);
@@ -391,10 +532,18 @@
     }
     return {
       get on() { return on; },
+      /** A bright bell "ta-da": rising C–E–G–C, then a shimmering chord. */
+      chime() {
+        try {
+          ensure();
+          const t = ctx.currentTime + 0.05;
+          [12, 16, 19, 24].forEach((semi, k) => bell(semi, t + k * 0.11, 0.5, 0.26));
+          [24, 28, 31, 36].forEach((semi) => bell(semi, t + 0.5, 1.4, 0.12));
+          bell(0, t + 0.5, 1.6, 0.14);
+        } catch (_) { /* sound is a bonus */ }
+      },
       start() {
-        ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-        if (!master) { master = ctx.createGain(); master.gain.value = 0.5; master.connect(ctx.destination); }
-        ctx.resume();
+        ensure();
         on = true;
         nextTime = ctx.currentTime + 0.1;
         clearInterval(timer);
